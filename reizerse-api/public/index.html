@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reizerse Industrie — Client</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root{ --bg:#16181C; --panel:#1F2226; --panel-2:#24272C; --line:#33373D; --text:#EDEFF2; --muted:#8B9098; --amber:#FF6A3D; --cyan:#4DD9C0; --violet:#9B8CFF; }
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:10; flex-wrap:wrap; gap:10px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{width:28px; height:28px; background:linear-gradient(135deg, var(--amber), #FF9166); border-radius:4px; display:flex; align-items:center; justify-content:center; font-family:'Oswald'; font-weight:700; font-size:14px; color:#16181C;}
+.brand-name{font-family:'Oswald'; font-weight:600; font-size:16px; letter-spacing:0.3px;}
+.tabs{display:flex; gap:2px; background:var(--panel-2); border-radius:8px; padding:3px; border:1px solid var(--line);}
+.tabs button{background:transparent; border:none; color:var(--muted); padding:7px 13px; border-radius:6px; font-family:'Inter'; font-weight:500; font-size:12.5px; cursor:pointer; transition:all .15s; white-space:nowrap;}
+.tabs button.active{background:var(--amber); color:#16181C;}
+.view{display:none; animation:fadein .2s ease;} .view.active{display:block;}
+@keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+.hero{padding:44px 20px 32px; text-align:center; border-bottom:1px solid var(--line); background:radial-gradient(ellipse at 50% 0%, rgba(255,106,61,0.08), transparent 60%), var(--bg);}
+.hero.nettoyage-hero{background:radial-gradient(ellipse at 50% 0%, rgba(77,217,192,0.08), transparent 60%), var(--bg);}
+.hero-eyebrow{font-family:'JetBrains Mono'; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--amber); margin-bottom:12px;}
+.nettoyage-hero .hero-eyebrow{color:var(--cyan);}
+.hero h1{font-family:'Oswald'; font-weight:600; font-size:clamp(24px,5vw,36px); line-height:1.15; margin-bottom:10px;}
+.hero p{color:var(--muted); font-size:14px; max-width:440px; margin:0 auto;}
+.form-wrap{max-width:440px; margin:0 auto; padding:32px 20px;}
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:500;}
+.field input, .field textarea{width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--text); font-family:'Inter'; font-size:14px; outline:none;}
+.field input:focus, .field textarea:focus{border-color:var(--amber);}
+.nettoyage-hero ~ .form-wrap .field input:focus, .form-nettoyage input:focus, .form-nettoyage textarea:focus{border-color:var(--cyan);}
+.field textarea{resize:vertical; min-height:64px;}
+.submit-btn{width:100%; background:var(--amber); color:#16181C; border:none; border-radius:8px; padding:13px; font-family:'Inter'; font-weight:600; font-size:14px; cursor:pointer; margin-top:4px; transition:opacity .15s;}
+.submit-btn.nettoyage{background:var(--cyan);}
+.submit-btn:hover{opacity:0.9;} .submit-btn:disabled{opacity:0.5; cursor:not-allowed;}
+.confirm{text-align:center; padding:30px 20px;}
+.confirm .ticket-num{font-family:'JetBrains Mono'; font-size:28px; color:var(--amber); margin:14px 0 6px;}
+.confirm p{color:var(--muted); font-size:14px;}
+.other-channels-wrap{max-width:440px; margin:0 auto; padding:0 20px 40px;}
+.section-label{font-family:'JetBrains Mono'; font-size:11px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:10px;}
+.section-label::after{content:''; flex:1; height:1px; background:var(--line);}
+.other-channels{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px;}
+.channel-btn{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; text-align:center; font-size:12.5px; color:var(--text); font-weight:500;}
+.channel-btn .n{display:block; font-family:'JetBrains Mono'; color:var(--muted); font-size:10.5px; margin-top:3px;}
+.market-hero{padding:44px 20px 32px; text-align:center; border-bottom:1px solid var(--line); background:radial-gradient(ellipse at 50% 0%, rgba(155,140,255,0.08), transparent 60%), var(--bg);}
+.market-hero .hero-eyebrow{color:var(--violet);}
+.section{max-width:920px; margin:0 auto; padding:36px 20px;}
+.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:12px;}
+.product-card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; transition:all .15s;}
+.product-card:hover{border-color:var(--violet); transform:translateY(-2px);}
+.product-card .tag{font-family:'JetBrains Mono'; font-size:10.5px; color:var(--violet); margin-bottom:8px; display:block;}
+.product-card h3{font-family:'Oswald'; font-weight:500; font-size:16px; margin-bottom:4px;}
+.product-card .desc{color:var(--muted); font-size:12.5px; margin-bottom:12px; line-height:1.4;}
+.product-card .price-row{display:flex; align-items:center; justify-content:space-between;}
+.product-card .price{font-family:'JetBrains Mono'; font-weight:700; font-size:16px; color:var(--text);}
+.product-card .buy-btn{background:var(--violet); color:#16181C; border:none; border-radius:6px; padding:8px 12px; font-family:'Inter'; font-weight:600; font-size:12px; cursor:pointer;}
+.overlay{display:none; position:fixed; inset:0; background:rgba(10,11,13,0.7); z-index:50; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(2px);}
+.overlay.active{display:flex;}
+.modal{background:var(--panel); border:1px solid var(--line); border-radius:14px; width:100%; max-width:420px; padding:26px; position:relative;}
+.modal-close{position:absolute; top:16px; right:16px; background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer; line-height:1;}
+.modal-eyebrow{font-family:'JetBrains Mono'; font-size:11px; color:var(--violet); margin-bottom:6px;}
+.modal h2{font-family:'Oswald'; font-weight:600; font-size:20px; margin-bottom:18px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">RI</div>
+    <div class="brand-name">REIZERSE</div>
+  </div>
+  <div class="tabs" id="client-tabs">
+    <button id="tab-reparation" class="active" onclick="switchView('reparation')">1 · Réparation</button>
+    <button id="tab-nettoyage" onclick="switchView('nettoyage')">2 · Nettoyage</button>
+    <button id="tab-market" onclick="switchView('market')">3 · Market</button>
+  </div>
+</div>
+
+<div id="view-reparation" class="view active">
+  <div class="hero">
+    <div class="hero-eyebrow">Page 1 · Diagnostic rapide</div>
+    <h1>Demander une réparation</h1>
+    <p>Indiquez votre modèle et le problème rencontré, on vous rappelle avec un devis.</p>
+  </div>
+  <div class="form-wrap">
+    <div class="field"><label>Modèle exact</label><input type="text" id="rep-modele" placeholder="Ex : iPhone 13 Pro"></div>
+    <div class="field"><label>Problème</label><input type="text" id="rep-probleme" placeholder="Ex : écran cassé, batterie..."></div>
+    <div class="field"><label>Commentaire</label><textarea id="rep-comment" placeholder="Détails supplémentaires"></textarea></div>
+    <div class="field"><label>Numéro</label><input type="tel" id="rep-numero" placeholder="06 XX XX XX XX"></div>
+    <button class="submit-btn" onclick="submitRequest('reparation')">Envoyer la demande</button>
+  </div>
+  <div class="other-channels-wrap">
+    <div class="section-label">Autres canaux</div>
+    <div class="other-channels">
+      <div class="channel-btn">📞 Téléphone<span class="n">06 XX XX XX XX</span></div>
+      <div class="channel-btn">Telegram<span class="n">@reizerse_bot</span></div>
+      <div class="channel-btn">Instagram<span class="n">@reizerse.industrie</span></div>
+      <div class="channel-btn">Facebook<span class="n">Reizerse Industrie</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-nettoyage" class="view">
+  <div class="hero nettoyage-hero">
+    <div class="hero-eyebrow">Page 2 · Entretien</div>
+    <h1>Demander un nettoyage</h1>
+    <p>Même principe : votre modèle, ce qu'il faut nettoyer, et on vous recontacte.</p>
+  </div>
+  <div class="form-wrap form-nettoyage">
+    <div class="field"><label>Modèle exact</label><input type="text" id="net-modele" placeholder="Ex : iPhone 13 Pro"></div>
+    <div class="field"><label>Problème</label><input type="text" id="net-probleme" placeholder="Ex : port de charge encrassé"></div>
+    <div class="field"><label>Commentaire</label><textarea id="net-comment" placeholder="Détails supplémentaires"></textarea></div>
+    <div class="field"><label>Numéro</label><input type="tel" id="net-numero" placeholder="06 XX XX XX XX"></div>
+    <button class="submit-btn nettoyage" onclick="submitRequest('nettoyage')">Envoyer la demande</button>
+  </div>
+</div>
+
+<div id="view-market" class="view">
+  <div class="market-hero">
+    <div class="hero-eyebrow">Page 3 · Boutique</div>
+    <h1>Market — Accessoires</h1>
+    <p>Casques, coques, chargeurs et plus. Commandez directement, on vous recontacte pour la remise.</p>
+  </div>
+  <div class="section">
+    <div id="product-grid" class="grid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal-content"><button class="modal-close" onclick="closeModal()">×</button></div>
+</div>
+
+<script>
+const PRODUCTS = [
+  {id:'casque-bt', tag:'Audio', name:'Casque Bluetooth', desc:'Sans fil, autonomie 20h', price:29},
+  {id:'ecouteurs', tag:'Audio', name:'Écouteurs sans fil', desc:'Bluetooth 5.0, étui de charge', price:19},
+  {id:'coque-iph', tag:'Protection', name:'Coque iPhone', desc:'Silicone renforcée, anti-choc', price:9},
+  {id:'chargeur-secteur', tag:'Charge', name:'Chargeur secteur', desc:'20W, charge rapide', price:14}
+];
+let selectedProduct = null;
+
+function renderProducts(){
+  document.getElementById('product-grid').innerHTML = PRODUCTS.map(p => `
+    <div class="product-card">
+      <span class="tag">${p.tag}</span><h3>${p.name}</h3><div class="desc">${p.desc}</div>
+      <div class="price-row"><span class="price">${p.price}€</span><button class="buy-btn" onclick="openMarketOrder('${p.id}')">Commander</button></div>
+    </div>
+  `).join('');
+}
+
+function switchView(view){
+  ['reparation','nettoyage','market'].forEach(v => {
+    document.getElementById('view-'+v).classList.toggle('active', v === view);
+    document.getElementById('tab-'+v).classList.toggle('active', v === view);
+  });
+}
+
+function openMarketOrder(productId){
+  selectedProduct = PRODUCTS.find(p => p.id === productId);
+  document.getElementById('modal-content').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-eyebrow">${selectedProduct.tag} · ${selectedProduct.price}€</div>
+    <h2>${selectedProduct.name}</h2>
+    <div class="field"><label>Votre nom</label><input type="text" id="m-name" placeholder="Nom et prénom"></div>
+    <div class="field"><label>Numéro de téléphone</label><input type="tel" id="m-phone" placeholder="06 XX XX XX XX"></div>
+    <div class="field"><label>Commentaire</label><textarea id="m-comment" placeholder="Précisions..."></textarea></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitMarketOrder()" style="background:var(--violet)">Commander</button>
+  `;
+  document.getElementById('overlay').classList.add('active');
+}
+
+function closeModal(){ document.getElementById('overlay').classList.remove('active'); }
+
+async function saveOrder(order){
+  try {
+    await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order)
+    });
+  } catch(e) { console.error("Erreur d'envoi", e); }
+}
+
+async function submitRequest(type){
+  const prefix = type === 'reparation' ? 'rep' : 'net';
+  const modele = document.getElementById(prefix+'-modele').value.trim();
+  const probleme = document.getElementById(prefix+'-probleme').value.trim();
+  const comment = document.getElementById(prefix+'-comment').value.trim();
+  const numero = document.getElementById(prefix+'-numero').value.trim();
+  
+  if(!modele || !numero){ alert('Merci de renseigner au moins le modèle et votre numéro.'); return; }
+  
+  const order = { id: Date.now().toString(36).toUpperCase(), type, name:'', phone:numero, model:modele, problem:probleme, comment, status:'nouveau', createdAt:new Date().toISOString() };
+  
+  try{
+    await saveOrder(order);
+    document.querySelector('#view-'+type+' .form-wrap').innerHTML = `<div class="confirm">
+      <div class="modal-eyebrow" style="color:${type==='reparation'?'var(--amber)':'var(--cyan)'}">Demande enregistrée</div>
+      <div class="ticket-num">#${order.id}</div><p>On vous rappelle au ${numero}.</p></div>`;
+  }catch(e){ alert("Erreur d'enregistrement."); }
+}
+
+async function submitMarketOrder(){
+  const name = document.getElementById('m-name').value.trim();
+  const phone = document.getElementById('m-phone').value.trim();
+  const comment = document.getElementById('m-comment').value.trim();
+  
+  if(!name || !phone){ alert('Merci de renseigner votre nom et numéro.'); return; }
+  
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  const order = { id: Date.now().toString(36).toUpperCase(), type:'market', name, phone, model:selectedProduct.name+' — '+selectedProduct.price+'€', problem:'', comment, status:'nouveau', createdAt:new Date().toISOString() };
+  
+  try{
+    await saveOrder(order);
+    document.getElementById('modal-content').innerHTML = `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="confirm"><div class="modal-eyebrow">Commande enregistrée</div><div class="ticket-num">#${order.id}</div><p>On vous recontacte au ${phone}.</p></div>`;
+  }catch(e){ btn.disabled=false; btn.textContent='Commander'; alert("Erreur d'enregistrement."); }
+}
+
+renderProducts();
+</script>
+</body>
+</html>

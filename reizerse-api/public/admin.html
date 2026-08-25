@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reizerse Industrie — Espace Opérateur</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root{ --bg:#16181C; --panel:#1F2226; --panel-2:#24272C; --line:#33373D; --text:#EDEFF2; --muted:#8B9098; --amber:#FF6A3D; --amber-dim:#4a2c20; --cyan:#4DD9C0; --cyan-dim:#173535; --violet:#9B8CFF; --violet-dim:#2b2648; }
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:10; flex-wrap:wrap; gap:10px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{width:28px; height:28px; background:linear-gradient(135deg, var(--amber), #FF9166); border-radius:4px; display:flex; align-items:center; justify-content:center; font-family:'Oswald'; font-weight:700; font-size:14px; color:#16181C;}
+.brand-name{font-family:'Oswald'; font-weight:600; font-size:16px; letter-spacing:0.3px;}
+.staff-header{display:flex; justify-content:space-between; align-items:center; padding:26px 20px 14px; max-width:1100px; margin:0 auto; flex-wrap:wrap; gap:8px;}
+.staff-header h2{font-family:'Oswald'; font-weight:600; font-size:22px;}
+.staff-header .count{font-family:'JetBrains Mono'; color:var(--muted); font-size:13px;}
+.staff-wrap{max-width:1100px; margin:0 auto; padding:0 20px 60px;}
+.staff-filters{display:flex; gap:6px; padding:0 20px 16px; max-width:1100px; margin:0 auto; flex-wrap:wrap;}
+.filter-chip{background:var(--panel); border:1px solid var(--line); color:var(--muted); padding:6px 12px; border-radius:20px; font-size:12px; font-family:'Inter'; font-weight:500; cursor:pointer;}
+.filter-chip.active{border-color:var(--text); color:var(--text);}
+.empty-state{text-align:center; padding:60px 20px; color:var(--muted); border:1px dashed var(--line); border-radius:12px; font-size:14px;}
+.order-row{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:10px; display:grid; grid-template-columns:100px 1fr 1.3fr auto; gap:16px; align-items:center;}
+@media (max-width:760px){.order-row{grid-template-columns:1fr; gap:8px;}}
+.order-type{font-family:'JetBrains Mono'; font-size:10px; padding:4px 8px; border-radius:4px; text-transform:uppercase; width:fit-content;}
+.type-reparation{background:var(--amber-dim); color:var(--amber);}
+.type-nettoyage{background:var(--cyan-dim); color:var(--cyan);}
+.type-market{background:var(--violet-dim); color:var(--violet);}
+.order-id{font-family:'JetBrains Mono'; color:var(--muted); font-size:11px; margin-top:4px;}
+.order-client .name{font-weight:600; font-size:14px;}
+.order-client .phone{font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); margin-top:2px;}
+.order-detail .model{font-size:13px; color:var(--text); font-weight:500;}
+.order-detail .comment{font-size:12.5px; color:var(--muted); margin-top:2px;}
+.order-meta{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.status-select{background:var(--panel-2); border:1px solid var(--line); color:var(--text); font-family:'Inter'; font-size:12px; font-weight:500; padding:7px 10px; border-radius:6px;}
+.timestamp{font-family:'JetBrains Mono'; font-size:11px; color:var(--muted); white-space:nowrap;}
+.loading{text-align:center; padding:60px; color:var(--muted); font-family:'JetBrains Mono'; font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">RI</div>
+    <div class="brand-name">REIZERSE — OPÉRATEUR</div>
+  </div>
+</div>
+
+<div class="staff-header">
+  <h2>Tableau des commandes</h2>
+  <span class="count" id="order-count">0 commande</span>
+</div>
+
+<div class="staff-filters" id="staff-filters">
+  <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">Tout</button>
+  <button class="filter-chip" data-filter="reparation" onclick="setFilter('reparation')">Réparation</button>
+  <button class="filter-chip" data-filter="nettoyage" onclick="setFilter('nettoyage')">Nettoyage</button>
+  <button class="filter-chip" data-filter="market" onclick="setFilter('market')">Market</button>
+</div>
+
+<div class="staff-wrap" id="staff-list"><div class="loading">Chargement…</div></div>
+
+<script>
+let currentFilter = 'all';
+const TYPE_LABEL = {reparation:'Réparation', nettoyage:'Nettoyage', market:'Market'};
+
+function setFilter(f){
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+  loadOrders();
+}
+
+async function loadOrders(){
+  const listEl = document.getElementById('staff-list');
+  listEl.innerHTML = '<div class="loading">Chargement…</div>';
+  try {
+    const response = await fetch('/api/orders');
+    let list = await response.json();
+    
+    if(currentFilter !== 'all') list = list.filter(o => o.type === currentFilter);
+    document.getElementById('order-count').textContent = `${list.length} commande${list.length !== 1 ? 's' : ''}`;
+    
+    if(list.length === 0){ listEl.innerHTML = '<div class="empty-state">Aucune commande pour le moment.</div>'; return; }
+    
+    listEl.innerHTML = list.map(o => `
+      <div class="order-row">
+        <div>
+          <div class="order-type type-${o.type}">${TYPE_LABEL[o.type]}</div>
+          <div class="order-id">#${o.id}</div>
+        </div>
+        <div class="order-client">
+          <div class="name">${escapeHtml(o.name || '—')}</div>
+          <div class="phone">${escapeHtml(o.phone)}</div>
+        </div>
+        <div class="order-detail">
+          <div class="model">${escapeHtml(o.model)}${o.problem ? ' — ' + escapeHtml(o.problem) : ''}</div>
+          ${o.comment ? `<div class="comment">${escapeHtml(o.comment)}</div>` : ''}
+        </div>
+        <div class="order-meta">
+          <div class="timestamp">${formatDate(o.createdAt)}</div>
+          <select class="status-select" onchange="updateStatus('${o.id}', this.value)">
+            <option value="nouveau" ${o.status==='nouveau'?'selected':''}>Nouveau</option>
+            <option value="encours" ${o.status==='encours'?'selected':''}>En cours</option>
+            <option value="traite" ${o.status==='traite'?'selected':''}>Traité</option>
+          </select>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { 
+    listEl.innerHTML = '<div class="empty-state">Erreur de connexion au serveur. Assurez-vous que node server.js tourne.</div>'; 
+  }
+}
+
+async function updateStatus(id, status){
+  try {
+    await fetch(`/api/orders/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+  } catch(e) { console.error("Erreur réseau :", e); }
+}
+
+function formatDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+}
+function escapeHtml(str){ const div = document.createElement('div'); div.textContent = str || ''; return div.innerHTML; }
+
+// Charge les commandes dès l'ouverture de la page
+loadOrders();
+</script>
+</body>
+</html>
